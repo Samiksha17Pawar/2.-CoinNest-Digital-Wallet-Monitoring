@@ -1,0 +1,4 @@
+base_currency,target_currency,rate_date,rate
+USD,INR,2026-12-01,89.50
+EUR,INR,2026-12-01,104.20
+GBP,INR,2026-12-01,119.80

@@ -1,0 +1,61 @@
+CoinNest Verification Evidence
+==============================
+
+Date: 2026-12-09
+
+1. AUTOMATED TESTS
+------------------
+Command: PYTHONPATH=src pytest -v
+Result: 17 passed, 0 failed
+Execution time: 0.62 seconds
+
+Tests covered:
+- Authentication accepts/rejects configured credentials and login flow
+- Foreign keys enabled (`PRAGMA foreign_keys = ON`)
+- Customer CRUD (add, unique email, update, delete, FK rollback)
+- Database constraints reject negative balances
+- Daily payment analysis SQL view (`daily_payment_method_rates`)
+- SQL view vs Pandas `pandas_daily_rates()` consistency & PENDING exclusion
+- CTE + `RANK()` window function daily rankings
+- `EXPLAIN QUERY PLAN` before/after `idx_transactions_created_at`
+- Payment retry decorator: successful retry, exhausted retries, and non-retryable SUCCESS guard
+- Pandas ETL cleaning (duplicates, negative amounts, currency normalization, missing/mixed dates)
+- Frankfurter API failure fallback to CSV and idempotent ETL rerunnability
+
+2. SYNTAX COMPILATION & LINTING
+-------------------------------
+Commands:
+- python3 -m compileall -q src main.py -> Passed (exit code 0)
+- flake8 src tests main.py -> Passed (0 issues, strict PEP8)
+
+3. SYNTHETIC DATA (CASE STUDY 12 SCALE)
+---------------------------------------
+Customers: 10,000 (Bengaluru)
+Accounts: 10,000
+Transactions: 30,000 (1 month)
+Payment attempts: 29,358
+Fraud alerts: 748
+Merchants: 25
+Payment methods: 5
+Exchange rates: 92
+Daily view groups: 155
+
+4. PANDAS ETL
+-------------
+Dirty source records: 1,225 (1,200 generated + 25 duplicates)
+Clean records: 857 (after removing duplicates, negative amounts, and invalid/missing dates)
+
+First ETL run:
+Processed rows: 857
+Staging rows: 857
+
+Second ETL run:
+Processed rows: 857
+Staging rows: 857
+
+Result: No duplicate staging records were added during the second run.
+
+5. DATABASE QUERY PLAN
+----------------------
+Before index: (2, 0, 216, 'SCAN transactions')
+After index:  (3, 0, 204, 'SEARCH transactions USING INDEX idx_transactions_created_at (created_at>?)')

@@ -1,0 +1,6 @@
+EXPLAIN QUERY PLAN comparison for created_at filter
+BEFORE index:
+(2, 0, 216, 'SCAN transactions')
+
+AFTER index:
+(3, 0, 204, 'SEARCH transactions USING INDEX idx_transactions_created_at (created_at>?)')
